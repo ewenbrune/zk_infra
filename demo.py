@@ -67,7 +67,7 @@ def main() -> int:
             montrer("python3", "auditer.py", "depot", "source.logo", projet, version, qui.cle, f"{projet}-{version}.tag")
             return qui.signer(texte, version, projet)
 
-        scene("1. L'auditeur approuve", "Il relit la source secrète, puis signe son hash avec sa clé privée.")
+        scene("1. L'auditeur approuve", "Il relit la source, puis signe son hash avec sa clé privée.")
         print(source)
         tag = signer(auditeur, source, "v0.0.1")
         print(tag.read_text())
@@ -87,7 +87,7 @@ def main() -> int:
         binaire, preuve = compiler("rosace", source)
         print(f"{binaire.stat().st_size} octets de binaire, {preuve.stat().st_size // 1000} ko de preuve")
 
-        scene("4. Le déploiement contrôle", "Il n'a pas la source : seulement le tag, la preuve et le binaire.")
+        scene("4. Le déploiement contrôle", "Il ne recompile rien : il lui suffit du tag, de la preuve et du binaire.")
         deployer(f"ACCEPTÉ : {PROJET} v0.0.1", binaire, preuve, tag)
 
         scene("Attaque 1 : un bit changé dans le binaire", "Contrôle visé : le hash du fichier reçu.")

@@ -1,15 +1,20 @@
 # Preuves ZK pour une CI
 
-Deux démonstrations avec la zkVM RISC Zero 3.2.0. Dans les deux cas, celui qui vérifie ne voit jamais la source.
+Prouver d'où vient un binaire, sans le recompiler : la CI fabrique la preuve une fois, et n'importe quelle machine la
+vérifie en quelques millisecondes. Utile pour un système embarqué, un réseau isolé ou un grand parc de machines.
+
+Deux démonstrations avec la zkVM RISC Zero 3.2.0 :
 
 1. **Compilation prouvée** : « ce binaire vient bien de la source approuvée », avec un tag Git signé.
 2. **Tests prouvés** : « ces tests approuvés passent sur ce code approuvé ».
 
 ## 1. Compilation prouvée, en mini-Logo
 
-    auditeur :    relit source.logo (secrète), signe un tag --> tag
+    auditeur :    relit source.logo, signe un tag           --> tag
     CI :          compile source.logo dans la zkVM          --> binaire + preuve
     déploiement : tag + binaire + preuve                    --> la tortue dessine, ou refus
+
+Le déploiement n'a besoin ni de la source, ni du compilateur. La source peut donc aussi rester secrète.
 
 Le vérifieur contrôle trois maillons, dans l'ordre :
 
@@ -81,13 +86,21 @@ compilateur déjà piégé validerait tous ses binaires.
 | `prouveur/` | Côté CI : `compiler`, `prouveur`, et `pirate` et `compiler_piege` pour les attaques. Côté auditeur : `empreinte` |
 | `verifieur/` | Côté déploiement : `dessiner` et `verifieur` |
 
+## Travaux proches
+
+- [Ron et Monperrus, 2026](https://arxiv.org/abs/2602.11887) : même principe, avec RISC Zero et un vrai compilateur C,
+  ChibiCC. Ce projet y ajoute la source approuvée par un tag signé, le refus des anciennes versions et une preuve
+  compressée, mais pour un langage bien plus petit.
+- [Hugenroth et al., 2025](https://arxiv.org/abs/2505.02521) : compilation attestée par une enclave matérielle.
+- [SLSA](https://slsa.dev) : attestations signées par la plateforme de build.
+
 ## Limites
 
 - Projet d'apprentissage : ni audité, ni fait pour la production. Les langages prouvés sont minuscules.
-- Le binaire reste lisible : la preuve cache la source, pas ce que fait le programme.
-- Le hash d'une source courte ou prévisible peut se deviner en essayant. Il faudrait y ajouter du hasard.
+- Si la source est secrète : le binaire reste lisible, et le hash d'une source courte ou prévisible peut se deviner
+  en essayant. Il faudrait y ajouter du hasard.
 - Clé de l'auditeur volée, ou `confiance.txt` modifiable par un pirate : tout est perdu. Rien n'est prévu pour
   changer de clé.
 - Le hash des programmes prouvés dépend de leur compilation. Pour que chacun le retrouve, il faut un build
-  reproductible (RISC Zero le propose avec Docker) ; ce n'est pas fait ici.
+  reproductible, à comparer sur plusieurs machines (RISC Zero propose Docker pour ça) ; ce n'est pas fait ici.
 - Tout repose sur RISC Zero : la version 3.2.0 corrige des failles des versions précédentes.

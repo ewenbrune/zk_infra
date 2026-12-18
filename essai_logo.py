@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La chaîne complète : source secrète, tag signé, compilation prouvée, puis les attaques d'une CI piratée.
+"""La chaîne complète : source approuvée, tag signé, compilation prouvée, puis les attaques d'une CI piratée.
 
 Usage, sous Linux : python3 essai_logo.py [source.logo] [dessin.svg]
 Sans argument : exemple/rosace.logo, dessinée dans rosace.svg. Environ 1 min, après la compilation.

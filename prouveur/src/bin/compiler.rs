@@ -1,4 +1,4 @@
-//! Côté CI : compile une source Logo secrète, et prouve que le binaire en vient.
+//! Côté CI : compile une source Logo, et prouve que le binaire en vient.
 //! Usage : compiler <source.logo> <binaire> <fichier.preuve>
 
 use logo::Public;

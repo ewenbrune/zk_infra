@@ -1,4 +1,4 @@
-//! Côté déploiement : n'exécute un binaire Logo que s'il vient d'une source approuvée, sans la voir.
+//! Côté déploiement : n'exécute un binaire Logo que s'il vient d'une source approuvée, sans la recompiler.
 //! Usage : dessiner <binaire> <fichier.preuve> <fichier.tag> <confiance> <dessin.svg>
 
 use logo::Public;
