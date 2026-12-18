@@ -1,3 +1,4 @@
 target/
 *.preuve
 __pycache__/
+/demo.svg

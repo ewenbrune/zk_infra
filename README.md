@@ -44,6 +44,7 @@ Un code et ses tests, dans un langage de fonctions sur des entiers : voir `exemp
 
 Sous Linux, avec Rust et RISC Zero installés. Chaque essai joue aussi les attaques d'une CI piratée (environ 1 min) :
 
+    python3 demo.py                                  # pas à pas, à montrer en direct
     python3 essai_logo.py                            # dessine rosace.svg
     python3 essai_logo.py exemple/arbre.logo arbre.svg
     python3 essai.py
