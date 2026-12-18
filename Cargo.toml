@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["langage", "methodes", "prouveur", "verifieur"]
+
+# Même en développement : prouver sans optimisation serait interminable.
+[profile.dev]
+opt-level = 3

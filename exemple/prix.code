@@ -1,0 +1,2 @@
+fn tva(ht) = ht * 20 / 100
+fn prix_ttc(ht) = ht + tva(ht)
