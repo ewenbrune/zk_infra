@@ -1,0 +1,6 @@
+# Une rosace : dix-huit carrés qui tournent.
+pour carre :cote
+  repete 4 [ avance :cote droite 90 ]
+fin
+
+repete 18 [ carre 100 droite 20 ]

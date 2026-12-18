@@ -1,0 +1,14 @@
+# Un arbre : chaque branche en porte deux plus petites.
+pour arbre :n :longueur
+  si :n > 0 [
+    avance :longueur
+    gauche 25
+    arbre :n - 1 :longueur * 3 / 4
+    droite 50
+    arbre :n - 1 :longueur * 3 / 4
+    gauche 25
+    recule :longueur
+  ]
+fin
+
+arbre 9 100

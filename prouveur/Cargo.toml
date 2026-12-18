@@ -8,5 +8,7 @@ default-run = "prouveur"
 bincode = "1"
 hex = "0.4"
 langage = { path = "../langage" }
+logo = { path = "../logo" }
 methodes = { path = "../methodes" }
+serde = "1"
 risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["client", "disable-dev-mode"] }

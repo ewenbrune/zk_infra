@@ -1306,6 +1306,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "logo"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "malloc_buf"
 version = "0.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1616,8 +1623,10 @@ dependencies = [
  "bincode",
  "hex",
  "langage",
+ "logo",
  "methodes",
  "risc0-zkvm",
+ "serde",
 ]
 
 [[package]]
@@ -2561,7 +2570,9 @@ dependencies = [
  "bincode",
  "hex",
  "langage",
+ "logo",
  "risc0-zkvm",
+ "serde",
 ]
 
 [[package]]

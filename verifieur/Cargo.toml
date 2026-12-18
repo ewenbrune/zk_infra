@@ -2,10 +2,13 @@
 name = "verifieur"
 version = "0.1.0"
 edition = "2021"
+default-run = "verifieur"
 
 # Ni l'interpréteur ni le prouveur : le vérifieur ne dépend que de la bibliothèque de vérification.
 [dependencies]
 bincode = "1"
 hex = "0.4"
 langage = { path = "../langage" }
+logo = { path = "../logo" }
+serde = "1"
 risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }

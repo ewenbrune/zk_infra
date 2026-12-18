@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["langage", "methodes", "prouveur", "verifieur"]
+members = ["langage", "logo", "methodes", "prouveur", "verifieur"]
 
 # Même en développement : prouver sans optimisation serait interminable.
 [profile.dev]
