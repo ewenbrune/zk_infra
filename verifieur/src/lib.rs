@@ -1,5 +1,8 @@
 //! Vérifie une preuve et lit ce qu'elle affirme ; commun à `verifieur` et `dessiner`.
 
+pub mod confiance;
+pub mod tag;
+
 use risc0_zkvm::{sha::Digest, Receipt};
 use serde::de::DeserializeOwned;
 use std::{error::Error, fs, process::ExitCode};

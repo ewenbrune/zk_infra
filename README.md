@@ -2,13 +2,24 @@
 
 Deux démonstrations avec la zkVM RISC Zero 3.2.0. Dans les deux cas, celui qui vérifie ne voit jamais la source.
 
-1. **Compilation prouvée** : « ce binaire vient bien de la source approuvée ».
+1. **Compilation prouvée** : « ce binaire vient bien de la source approuvée », avec un tag Git signé.
 2. **Tests prouvés** : « ces tests approuvés passent sur ce code approuvé ».
 
 ## 1. Compilation prouvée, en mini-Logo
 
-    source.logo (secrète) --> compilateur, dans la zkVM --> binaire + preuve
-    binaire + preuve --> vérifieur --> la tortue dessine, ou refus
+    auditeur :    relit source.logo (secrète), signe un tag --> tag
+    CI :          compile source.logo dans la zkVM          --> binaire + preuve
+    déploiement : tag + binaire + preuve                    --> la tortue dessine, ou refus
+
+Le vérifieur contrôle trois maillons, dans l'ordre :
+
+| Maillon | Garanti par |
+|---|---|
+| Cette version de la source est approuvée | la signature du tag |
+| Cette source, compilée, donne ce binaire | la preuve ZK |
+| Le fichier reçu est ce binaire | son hash |
+
+Il refuse aussi le tag d'un autre projet, et tout retour à une version antérieure.
 
 | `exemple/rosace.logo` | `exemple/arbre.logo` |
 |---|---|
@@ -39,13 +50,20 @@ Sous Linux, avec Rust et RISC Zero installés. Chaque essai joue aussi les attaq
 
 À la main, les programmes sont dans `~/.cache/preuve-tests/release` :
 
-    compiler source.logo dessin.bin dessin.preuve
-    dessiner dessin.bin dessin.preuve <programme> <source> dessin.svg
+    python3 auditer.py <dépôt> source.logo rosace v0.0.1 ~/.ssh/id_ed25519 rosace.tag    # l'auditeur
+    compiler source.logo dessin.bin dessin.preuve                                        # la CI
+    dessiner dessin.bin dessin.preuve rosace.tag confiance.txt dessin.svg                # le déploiement
     prouveur prix.code prix.tests prix.preuve
     verifieur prix.preuve <programme> <code> <tests>
 
-`compiler` et `prouveur` affichent les hash. En vrai, celui qui vérifie doit les recevoir d'ailleurs que de la CI,
-par exemple d'un tag signé par l'auditeur.
+`confiance.txt` est ce que la machine de déploiement croit. Il s'installe d'avance, dans un endroit protégé :
+
+    auditeur ssh-ed25519 AAAA...
+    compilateur <hash « programme » affiché par compiler>
+    projet rosace
+    version_minimum v0.0.1
+
+`version_minimum` augmente tout seule à chaque version acceptée. `verifieur` reçoit encore ses hash à la main.
 
 ## Dossiers
 
@@ -54,6 +72,7 @@ par exemple d'un tag signé par l'auditeur.
 | `logo/` | Compilateur Logo et machine à tortue |
 | `langage/` | Langage des tests prouvés |
 | `methodes/` | Les deux programmes qui tournent dans la zkVM |
+| `auditer.py` | Côté auditeur : signe un tag |
 | `prouveur/` | Côté CI : `compiler`, `prouveur`, et `pirate` pour les attaques |
 | `verifieur/` | Côté déploiement : `dessiner` et `verifieur` |
 
@@ -62,7 +81,8 @@ par exemple d'un tag signé par l'auditeur.
 - Projet d'apprentissage : ni audité, ni fait pour la production. Les langages prouvés sont minuscules.
 - Le binaire reste lisible : la preuve cache la source, pas ce que fait le programme.
 - Le hash d'une source courte ou prévisible peut se deviner en essayant. Il faudrait y ajouter du hasard.
-- Les hash attendus se donnent encore à la main : il manque la signature de l'auditeur.
+- Clé de l'auditeur volée, ou `confiance.txt` modifiable par un pirate : tout est perdu. Rien n'est prévu pour
+  changer de clé.
 - Le hash des programmes prouvés dépend de leur compilation. Pour que chacun le retrouve, il faut un build
   reproductible (RISC Zero le propose avec Docker) ; ce n'est pas fait ici.
 - Tout repose sur RISC Zero : la version 3.2.0 corrige des failles des versions précédentes.
