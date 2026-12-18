@@ -44,13 +44,13 @@ class Auditeur:
         return tag
 
 
-def compiler(dossier: Path, nom: str, source: str) -> tuple[Path, Path, str]:
-    """Renvoie le binaire, la preuve et l'empreinte du compilateur."""
+def compiler(dossier: Path, nom: str, source: str, programme: str = "compiler") -> tuple[Path, Path]:
+    """Renvoie le binaire et la preuve."""
     fichier, binaire, preuve = (dossier / f"{nom}.{suite}" for suite in ("logo", "bin", "preuve"))
     fichier.write_text(source)
-    lignes = reussir("compiler", fichier, binaire, preuve)
+    lignes = reussir(programme, fichier, binaire, preuve)
     print(f"    {lignes[0]}, binaire de {binaire.stat().st_size} octets")
-    return binaire, preuve, lignes[1].split()[-1]
+    return binaire, preuve
 
 
 def main() -> int:
@@ -63,14 +63,16 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temporaire:
         dossier = Path(temporaire)
         auditeur, pirate = Auditeur(dossier / "auditeur"), Auditeur(dossier / "pirate")
-        binaire, preuve, compilateur = compiler(dossier, "honnete", source)
-        binaire_piege, preuve_piege, _ = compiler(dossier, "piege", piege)
 
-        # Installé d'avance sur la machine de déploiement.
+        # Installé d'avance sur la machine de déploiement, sans rien demander à la CI.
+        compilateur = reussir("empreinte")[0]
         confiance = dossier / "confiance.txt"
         confiance.write_text(
             f"auditeur {auditeur.publique()}\ncompilateur {compilateur}\nprojet {PROJET}\nversion_minimum v0.0.1\n"
         )
+
+        binaire, preuve = compiler(dossier, "honnete", source)
+        binaire_piege, preuve_piege = compiler(dossier, "piege", piege)
 
         def dessiner(binaire: Path, preuve: Path, tag: Path, sortie: Path) -> subprocess.CompletedProcess:
             return lancer("dessiner", binaire, preuve, tag, confiance, sortie)
@@ -97,6 +99,9 @@ def main() -> int:
             sortie = dossier / f"{attaque}.preuve"
             reussir("pirate", attaque, preuve_piege, compilateur, empreinte(piege), empreinte(source), sortie)
             attaquer(nom, "preuve invalide", binaire_piege, sortie, tag)
+
+        # Vraie source et vraie preuve, mais d'un autre compilateur.
+        attaquer("compilateur remplacé", "preuve invalide", *compiler(dossier, "compilo", source, "compiler_piege"), tag)
 
         print("\nAttaques sur le tag")
         faux = pirate.signer(piege, "v0.0.2")

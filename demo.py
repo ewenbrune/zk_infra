@@ -42,13 +42,12 @@ def main() -> int:
         auditeur, pirate = Auditeur(dossier / "auditeur"), Auditeur(dossier / "pirate")
         confiance = dossier / "confiance.txt"
 
-        def compiler(nom: str, texte: str) -> tuple[Path, Path, str]:
+        def compiler(nom: str, texte: str, programme: str = "compiler") -> tuple[Path, Path]:
             fichier, binaire, preuve = (dossier / f"{nom}.{suite}" for suite in ("logo", "bin", "preuve"))
             fichier.write_text(texte)
-            montrer("compiler", fichier, binaire, preuve)
-            lignes = reussir("compiler", fichier, binaire, preuve)
-            print("\n".join(lignes))
-            return binaire, preuve, lignes[1].split()[-1]
+            montrer(programme, fichier, binaire, preuve)
+            print("\n".join(reussir(programme, fichier, binaire, preuve)))
+            return binaire, preuve
 
         def deployer(attendu: str, binaire: Path, preuve: Path, tag: Path) -> None:
             dessin = dossier / "dessin.svg"
@@ -73,15 +72,22 @@ def main() -> int:
         tag = signer(auditeur, source, "v0.0.1")
         print(tag.read_text())
 
-        scene("2. La CI compile et prouve", "Le compilateur tourne dans la zkVM : il sort un binaire et une preuve.")
-        binaire, preuve, compilateur = compiler("rosace", source)
-        print(f"{binaire.stat().st_size} octets de binaire, {preuve.stat().st_size // 1000} ko de preuve")
-
-        scene("3. Le déploiement contrôle", "Il n'a pas la source. Voici tout ce qu'il croit d'avance :")
+        scene("2. On prépare la machine de déploiement",
+              "L'auditeur a relu et construit le compilateur : il en relève l'empreinte, sans passer par la CI.",
+              "Voici tout ce que la machine croira :")
+        montrer("empreinte")
+        compilateur = reussir("empreinte")[0]
+        print(f"{compilateur}\n")
         confiance.write_text(
             f"auditeur {auditeur.publique()}\ncompilateur {compilateur}\nprojet {PROJET}\nversion_minimum v0.0.1\n"
         )
         print(confiance.read_text())
+
+        scene("3. La CI compile et prouve", "Le compilateur tourne dans la zkVM : il sort un binaire et une preuve.")
+        binaire, preuve = compiler("rosace", source)
+        print(f"{binaire.stat().st_size} octets de binaire, {preuve.stat().st_size // 1000} ko de preuve")
+
+        scene("4. Le déploiement contrôle", "Il n'a pas la source : seulement le tag, la preuve et le binaire.")
         deployer(f"ACCEPTÉ : {PROJET} v0.0.1", binaire, preuve, tag)
 
         scene("Attaque 1 : un bit changé dans le binaire", "Contrôle visé : le hash du fichier reçu.")
@@ -93,7 +99,7 @@ def main() -> int:
 
         scene("Attaque 2 : la source est piégée avant la compilation",
               "La preuve est vraie, mais pour une autre source. Contrôle visé : S de la preuve = S du tag.")
-        binaire_piege, preuve_piege, _ = compiler("piege", piege)
+        binaire_piege, preuve_piege = compiler("piege", piege)
         deployer("REFUSÉ : ce n'est pas la source approuvée", binaire_piege, preuve_piege, tag)
 
         scene("Attaque 3 : le binaire est échangé après la compilation",
@@ -134,6 +140,11 @@ def main() -> int:
 
         scene("Attaque 10 : retour à l'ancienne version", "Vrai tag, vraie preuve, mais version dépassée.")
         deployer("REFUSÉ : version v0.0.1 trop ancienne", binaire, preuve, tag)
+
+        scene("Attaque 11 : le pirate remplace le compilateur",
+              "Le sien annonce la bonne source, mais ajoute un trait au binaire. Sa preuve est vraie, pour ce compilateur-là.",
+              "Contrôle visé : l'empreinte du compilateur.")
+        deployer("REFUSÉ : preuve invalide", *compiler("rosace", source, "compiler_piege"), nouveau)
     print()
     return controle.bilan()
 

@@ -51,6 +51,7 @@ Sous Linux, avec Rust et RISC Zero installés. Chaque essai joue aussi les attaq
 
 À la main, les programmes sont dans `~/.cache/preuve-tests/release` :
 
+    empreinte                                                                            # l'auditeur, une fois
     python3 auditer.py <dépôt> source.logo rosace v0.0.1 ~/.ssh/id_ed25519 rosace.tag    # l'auditeur
     compiler source.logo dessin.bin dessin.preuve                                        # la CI
     dessiner dessin.bin dessin.preuve rosace.tag confiance.txt dessin.svg                # le déploiement
@@ -60,9 +61,12 @@ Sous Linux, avec Rust et RISC Zero installés. Chaque essai joue aussi les attaq
 `confiance.txt` est ce que la machine de déploiement croit. Il s'installe d'avance, dans un endroit protégé :
 
     auditeur ssh-ed25519 AAAA...
-    compilateur <hash « programme » affiché par compiler>
+    compilateur <hash affiché par empreinte>
     projet rosace
     version_minimum v0.0.1
+
+L'empreinte du compilateur se relève chez l'auditeur, qui l'a relu et construit, jamais sur la CI : celle d'un
+compilateur déjà piégé validerait tous ses binaires.
 
 `version_minimum` augmente tout seule à chaque version acceptée. `verifieur` reçoit encore ses hash à la main.
 
@@ -72,9 +76,9 @@ Sous Linux, avec Rust et RISC Zero installés. Chaque essai joue aussi les attaq
 |---|---|
 | `logo/` | Compilateur Logo et machine à tortue |
 | `langage/` | Langage des tests prouvés |
-| `methodes/` | Les deux programmes qui tournent dans la zkVM |
+| `methodes/` | Les programmes qui tournent dans la zkVM, dont un compilateur piégé pour les attaques |
 | `auditer.py` | Côté auditeur : signe un tag |
-| `prouveur/` | Côté CI : `compiler`, `prouveur`, et `pirate` pour les attaques |
+| `prouveur/` | Côté CI : `compiler`, `prouveur`, et `pirate` et `compiler_piege` pour les attaques. Côté auditeur : `empreinte` |
 | `verifieur/` | Côté déploiement : `dessiner` et `verifieur` |
 
 ## Limites
