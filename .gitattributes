@@ -1,0 +1,2 @@
+# Les hash dépendent de chaque octet : mêmes fins de ligne partout, même sous Windows.
+* text=auto eol=lf
